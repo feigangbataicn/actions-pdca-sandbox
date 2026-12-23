@@ -1,0 +1,31 @@
+name: PR Basic Check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR code
+        uses: actions/checkout@v7
+
+      - name: Check README is not empty
+        run: |
+          if [ ! -s README.md ]; then
+            echo "::error file=README.md::README.md 不能为空"
+            exit 1
+          fi
+          echo "README.md 非空检查通过"
+
+      - name: Check no leftover TODO markers in Markdown
+        run: |
+          if grep -rn --exclude-dir=.git --include="*.md" "TODO" .; then
+            echo "::error::发现未清理的 TODO 标记，请处理后再合并"
+            exit 1
+          fi
+          echo "未发现 TODO 标记，检查通过"
