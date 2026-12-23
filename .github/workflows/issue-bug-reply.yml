@@ -1,0 +1,22 @@
+name: Auto-comment on Bug Issue
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  reply-to-issue:
+    if: github.event.label.name == 'bug'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post confirmation comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          gh issue comment "$NUMBER" --body "已收到 Bug 反馈「${ISSUE_TITLE}」，我们会尽快排查！"
